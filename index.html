@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Mapa de los 41 bares de Saborea Pozuelo Gourmet (20-29 nov 2026): tapa, foto, horario y filtro por hora.">
+<meta property="og:title" content="Ruta de la Tapa Pozuelo">
+<meta property="og:description" content="41 bares, tapa + bebida 4,50 €. Mapa, horarios y filtro de abiertos.">
+<meta property="og:image" content="https://gmanterola.github.io/Liguilla-club-amigos/thumb.jpg">
+<meta property="og:url" content="https://gmanterola.github.io/Liguilla-club-amigos/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#c8361d">
+<title>Ruta de la Tapa Pozuelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a night out with friends
+   IDEA a tapas passport: each bar is a stamp you collect and score
+   PICTURE the street map of Pozuelo with numbered pimentón pins, stamped green when visited
+   COLOUR pimentón red ground band, white paper, olive green for visited, saffron for stars
+   TYPE Archivo condensed 800 + Inter
+   LAYOUT laptop: map fills left, passport list right (400px). phone: map top half, list below, detail sheet slides over */
+/* required styles */
+ 
+ .leaflet-pane,
+ .leaflet-tile,
+ .leaflet-marker-icon,
+ .leaflet-marker-shadow,
+ .leaflet-tile-container,
+ .leaflet-pane > svg,
+ .leaflet-pane > canvas,
+ .leaflet-zoom-box,
+ .leaflet-image-layer,
+ .leaflet-layer {
+ 	position: absolute;
+ 	left: 0;
+ 	top: 0;
+ 	}
+ .leaflet-container {
+ 	overflow: hidden;
+ 	}
+ .leaflet-tile,
+ .leaflet-marker-icon,
+ .leaflet-marker-shadow {
+ 	-webkit-user-select: none;
+ 	 -moz-user-select: none;
+ 	 user-select: none;
+ 	 -webkit-user-drag: none;
+ 	}
+ /* Prevents IE11 from highlighting tiles in blue */
+ .leaflet-tile::selection {
+ 	background: transparent;
+ }
+ /* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+ .leaflet-safari .leaflet-tile {
+ 	image-rendering: -webkit-optimize-contrast;
+ 	}
+ /* hack that prevents hw layers "stretching" when loading new tiles */
+ .leaflet-safari .leaflet-tile-container {
+ 	width: 1600px;
+ 	height: 1600px;
+ 	-webkit-transform-origin: 0 0;
+ 	}
+ .leaflet-marker-icon,
+ .leaflet-marker-shadow {
+ 	display: block;
+ 	}
+ /* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+ /* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+ .leaflet-container .leaflet-overlay-pane svg {
+ 	max-width: none !important;
+ 	max-height: none !important;
+ 	}
+ .leaflet-container .leaflet-marker-pane img,
+ .leaflet-container .leaflet-shadow-pane img,
+ .leaflet-container .leaflet-tile-pane img,
+ .leaflet-container img.leaflet-image-layer,
+ .leaflet-container .leaflet-tile {
+ 	max-width: none !important;
+ 	max-height: none !important;
+ 	width: auto;
+ 	padding: 0;
+ 	}
+ 
+ .leaflet-container img.leaflet-tile {
+ 	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+ 	mix-blend-mode: plus-lighter;
+ }
+ 
+ .leaflet-container.leaflet-touch-zoom {
+ 	-ms-touch-action: pan-x pan-y;
+ 	touch-action: pan-x pan-y;
+ 	}
+ .leaflet-container.leaflet-touch-drag {
+ 	-ms-touch-action: pinch-zoom;
+ 	/* Fallback for FF which doesn't support pinch-zoom */
+ 	touch-action: none;
+ 	touch-action: pinch-zoom;
+ }
+ .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+ 	-ms-touch-action: none;
+ 	touch-action: none;
+ }
+ .leaflet-container {
+ 	-webkit-tap-highlight-color: transparent;
+ }
+ .leaflet-container a {
+ 	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+ }
+ .leaflet-tile {
+ 	filter: inherit;
+ 	visibility: hidden;
+ 	}
+ .leaflet-tile-loaded {
+ 	visibility: inherit;
+ 	}
+ .leaflet-zoom-box {
+ 	width: 0;
+ 	height: 0;
+ 	-moz-box-sizing: border-box;
+ 	 box-sizing: border-box;
+ 	z-index: 800;
+ 	}
+ /* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+ .leaflet-overlay-pane svg {
+ 	-moz-user-select: none;
+ 	}
+ 
+ .leaflet-pane { z-index: 400; }
+ 
+ .leaflet-tile-pane { z-index: 200; }
+ .leaflet-overlay-pane { z-index: 400; }
+ .leaflet-shadow-pane { z-index: 500; }
+ .leaflet-marker-pane { z-index: 600; }
+ .leaflet-tooltip-pane { z-index: 650; }
+ .leaflet-popup-pane { z-index: 700; }
+ 
+ .leaflet-map-pane canvas { z-index: 100; }
+ .leaflet-map-pane svg { z-index: 200; }
+ 
+ .leaflet-vml-shape {
+ 	width: 1px;
+ 	height: 1px;
+ 	}
+ .lvml {
+ 	behavior: none;
+ 	display: inline-block;
+ 	position: absolute;
+ 	}
+ 
+ 
+ /* control positioning */
+ 
+ .leaflet-control {
+ 	position: relative;
+ 	z-index: 800;
+ 	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+ 	pointer-events: auto;
+ 	}
+ .leaflet-top,
+ .leaflet-bottom {
+ 	position: absolute;
+ 	z-index: 1000;
+ 	pointer-events: none;
+ 	}
+ .leaflet-top {
+ 	top: 0;
+ 	}
+ .leaflet-right {
+ 	right: 0;
+ 	}
+ .leaflet-bottom {
+ 	bottom: 0;
+ 	}
+ .leaflet-left {
+ 	left: 0;
+ 	}
+ .leaflet-control {
+ 	float: left;
+ 	clear: both;
+ 	}
+ .leaflet-right .leaflet-control {
+ 	float: right;
+ 	}
+ .leaflet-top .leaflet-control {
+ 	margin-top: 10px;
+ 	}
+ .leaflet-bottom .leaflet-control {
+ 	margin-bottom: 10px;
+ 	}
+ .leaflet-left .leaflet-control {
+ 	margin-left: 10px;
+ 	}
+ .leaflet-right .leaflet-control {
+ 	margin-right: 10px;
+ 	}
+ 
+ 
+ /* zoom and fade animations */
+ 
+ .leaflet-fade-anim .leaflet-popup {
+ 	opacity: 0;
+ 	-webkit-transition: opacity 0.2s linear;
+ 	 -moz-transition: opacity 0.2s linear;
+ 	 transition: opacity 0.2s linear;
+ 	}
+ .leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+ 	opacity: 1;
+ 	}
+ .leaflet-zoom-animated {
+ 	-webkit-transform-origin: 0 0;
+ 	 -ms-transform-origin: 0 0;
+ 	 transform-origin: 0 0;
+ 	}
+ svg.leaflet-zoom-animated {
+ 	will-change: transform;
+ }
+ 
+ .leaflet-zoom-anim .leaflet-zoom-animated {
+ 	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+ 	 -moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+ 	 transition: transform 0.25s cubic-bezier(0,0,0.25,1);
+ 	}
+ .leaflet-zoom-anim .leaflet-tile,
+ .leaflet-pan-anim .leaflet-tile {
+ 	-webkit-transition: none;
+ 	 -moz-transition: none;
+ 	 transition: none;
+ 	}
+ 
+ .leaflet-zoom-anim .leaflet-zoom-hide {
+ 	visibility: hidden;
+ 	}
+ 
+ 
+ /* cursors */
+ 
+ .leaflet-interactive {
+ 	cursor: pointer;
+ 	}
+ .leaflet-grab {
+ 	cursor: -webkit-grab;
+ 	cursor: -moz-grab;
+ 	cursor: grab;
+ 	}
+ .leaflet-crosshair,
+ .leaflet-crosshair .leaflet-interactive {
+ 	cursor: crosshair;
+ 	}
+ .leaflet-popup-pane,
+ .leaflet-control {
+ 	cursor: auto;
+ 	}
+ .leaflet-dragging .leaflet-grab,
+ .leaflet-dragging .leaflet-grab .leaflet-interactive,
+ .leaflet-dragging .leaflet-marker-draggable {
+ 	cursor: move;
+ 	cursor: -webkit-grabbing;
+ 	cursor: -moz-grabbing;
+ 	cursor: grabbing;
+ 	}
+ 
+ /* marker & overlays interactivity */
+ .leaflet-marker-icon,
+ .leaflet-marker-shadow,
+ .leaflet-image-layer,
+ .leaflet-pane > svg path,
+ .leaflet-tile-container {
+ 	pointer-events: none;
+ 	}
+ 
+ .leaflet-marker-icon.leaflet-interactive,
+ .leaflet-image-layer.leaflet-interactive,
+ .leaflet-pane > svg path.leaflet-interactive,
+ svg.leaflet-image-layer.leaflet-interactive path {
+ 	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+ 	pointer-events: auto;
+ 	}
+ 
+ /* visual tweaks */
+ 
+ .leaflet-container {
+ 	background: #ddd;
+ 	outline-offset: 1px;
+ 	}
+ .leaflet-container a {
+ 	color: #0078A8;
+ 	}
+ .leaflet-zoom-box {
+ 	border: 2px dotted #38f;
+ 	background: rgba(255,255,255,0.5);
+ 	}
+ 
+ 
+ /* general typography */
+ .leaflet-container {
+ 	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+ 	font-size: 12px;
+ 	font-size: 0.75rem;
+ 	line-height: 1.5;
+ 	}
+ 
+ 
+ /* general toolbar styles */
+ 
+ .leaflet-bar {
+ 	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+ 	border-radius: 4px;
+ 	}
+ .leaflet-bar a {
+ 	background-color: #fff;
+ 	border-bottom: 1px solid #ccc;
+ 	width: 26px;
+ 	height: 26px;
+ 	line-height: 26px;
+ 	display: block;
+ 	text-align: center;
+ 	text-decoration: none;
+ 	color: black;
+ 	}
+ .leaflet-bar a,
+ .leaflet-control-layers-toggle {
+ 	background-position: 50% 50%;
+ 	background-repeat: no-repeat;
+ 	display: block;
+ 	}
+ .leaflet-bar a:hover,
+ .leaflet-bar a:focus {
+ 	background-color: #f4f4f4;
+ 	}
+ .leaflet-bar a:first-child {
+ 	border-top-left-radius: 4px;
+ 	border-top-right-radius: 4px;
+ 	}
+ .leaflet-bar a:last-child {
+ 	border-bottom-left-radius: 4px;
+ 	border-bottom-right-radius: 4px;
+ 	border-bottom: none;
+ 	}
+ .leaflet-bar a.leaflet-disabled {
+ 	cursor: default;
+ 	background-color: #f4f4f4;
+ 	color: #bbb;
+ 	}
+ 
+ .leaflet-touch .leaflet-bar a {
+ 	width: 30px;
+ 	height: 30px;
+ 	line-height: 30px;
+ 	}
+ .leaflet-touch .leaflet-bar a:first-child {
+ 	border-top-left-radius: 2px;
+ 	border-top-right-radius: 2px;
+ 	}
+ .leaflet-touch .leaflet-bar a:last-child {
+ 	border-bottom-left-radius: 2px;
+ 	border-bottom-right-radius: 2px;
+ 	}
+ 
+ /* zoom control */
+ 
+ .leaflet-control-zoom-in,
+ .leaflet-control-zoom-out {
+ 	font: bold 18px 'Lucida Console', Monaco, monospace;
+ 	text-indent: 1px;
+ 	}
+ 
+ .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out {
+ 	font-size: 22px;
+ 	}
+ 
+ 
+ /* layers control */
+ 
+ .leaflet-control-layers {
+ 	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+ 	background: #fff;
+ 	border-radius: 5px;
+ 	}
+ .leaflet-control-layers-toggle {
+ 	background-image: none;
+ 	width: 36px;
+ 	height: 36px;
+ 	}
+ .leaflet-retina .leaflet-control-layers-toggle {
+ 	background-image: none;
+ 	background-size: 26px 26px;
+ 	}
+ .leaflet-touch .leaflet-control-layers-toggle {
+ 	width: 44px;
+ 	height: 44px;
+ 	}
+ .leaflet-control-layers .leaflet-control-layers-list,
+ .leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+ 	display: none;
+ 	}
+ .leaflet-control-layers-expanded .leaflet-control-layers-list {
+ 	display: block;
+ 	position: relative;
+ 	}
+ .leaflet-control-layers-expanded {
+ 	padding: 6px 10px 6px 6px;
+ 	color: #333;
+ 	background: #fff;
+ 	}
+ .leaflet-control-layers-scrollbar {
+ 	overflow-y: scroll;
+ 	overflow-x: hidden;
+ 	padding-right: 5px;
+ 	}
+ .leaflet-control-layers-selector {
+ 	margin-top: 2px;
+ 	position: relative;
+ 	top: 1px;
+ 	}
+ .leaflet-control-layers label {
+ 	display: block;
+ 	font-size: 13px;
+ 	font-size: 1.08333em;
+ 	}
+ .leaflet-control-layers-separator {
+ 	height: 0;
+ 	border-top: 1px solid #ddd;
+ 	margin: 5px -10px 5px -6px;
+ 	}
+ 
+ /* Default icon URLs */
+ .leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+ 	background-image: none;
+ 	}
+ 
+ 
+ /* attribution and scale controls */
+ 
+ .leaflet-container .leaflet-control-attribution {
+ 	background: #fff;
+ 	background: rgba(255, 255, 255, 0.8);
+ 	margin: 0;
+ 	}
+ .leaflet-control-attribution,
+ .leaflet-control-scale-line {
+ 	padding: 0 5px;
+ 	color: #333;
+ 	line-height: 1.4;
+ 	}
+ .leaflet-control-attribution a {
+ 	text-decoration: none;
+ 	}
+ .leaflet-control-attribution a:hover,
+ .leaflet-control-attribution a:focus {
+ 	text-decoration: underline;
+ 	}
+ .leaflet-attribution-flag {
+ 	display: inline !important;
+ 	vertical-align: baseline !important;
+ 	width: 1em;
+ 	height: 0.6669em;
+ 	}
+ .leaflet-left .leaflet-control-scale {
+ 	margin-left: 5px;
+ 	}
+ .leaflet-bottom .leaflet-control-scale {
+ 	margin-bottom: 5px;
+ 	}
+ .leaflet-control-scale-line {
+ 	border: 2px solid #777;
+ 	border-top: none;
+ 	line-height: 1.1;
+ 	padding: 2px 5px 1px;
+ 	white-space: nowrap;
+ 	-moz-box-sizing: border-box;
+ 	 box-sizing: border-box;
+ 	background: rgba(255, 255, 255, 0.8);
+ 	text-shadow: 1px 1px #fff;
+ 	}
+ .leaflet-control-scale-line:not(:first-child) {
+ 	border-top: 2px solid #777;
+ 	border-bottom: none;
+ 	margin-top: -2px;
+ 	}
+ .leaflet-control-scale-line:not(:first-child):not(:last-child) {
+ 	border-bottom: 2px solid #777;
+ 	}
+ 
+ .leaflet-touch .leaflet-control-attribution,
+ .leaflet-touch .leaflet-control-layers,
+ .leaflet-touch .leaflet-bar {
+ 	box-shadow: none;
+ 	}
+ .leaflet-touch .leaflet-control-layers,
+ .leaflet-touch .leaflet-bar {
+ 	border: 2px solid rgba(0,0,0,0.2);
+ 	background-clip: padding-box;
+ 	}
+ 
+ 
+ /* popup */
+ 
+ .leaflet-popup {
+ 	position: absolute;
+ 	text-align: center;
+ 	margin-bottom: 20px;
+ 	}
+ .leaflet-popup-content-wrapper {
+ 	padding: 1px;
+ 	text-align: left;
+ 	border-radius: 12px;
+ 	}
+ .leaflet-popup-content {
+ 	margin: 13px 24px 13px 20px;
+ 	line-height: 1.3;
+ 	font-size: 13px;
+ 	font-size: 1.08333em;
+ 	min-height: 1px;
+ 	}
+ .leaflet-popup-content p {
+ 	margin: 17px 0;
+ 	margin: 1.3em 0;
+ 	}
+ .leaflet-popup-tip-container {
+ 	width: 40px;
+ 	height: 20px;
+ 	position: absolute;
+ 	left: 50%;
+ 	margin-top: -1px;
+ 	margin-left: -20px;
+ 	overflow: hidden;
+ 	pointer-events: none;
+ 	}
+ .leaflet-popup-tip {
+ 	width: 17px;
+ 	height: 17px;
+ 	padding: 1px;
+ 
+ 	margin: -10px auto 0;
+ 	pointer-events: auto;
+ 
+ 	-webkit-transform: rotate(45deg);
+ 	 -moz-transform: rotate(45deg);
+ 	 -ms-transform: rotate(45deg);
+ 	 transform: rotate(45deg);
+ 	}
+ .leaflet-popup-content-wrapper,
+ .leaflet-popup-tip {
+ 	background: white;
+ 	color: #333;
+ 	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+ 	}
+ .leaflet-container a.leaflet-popup-close-button {
+ 	position: absolute;
+ 	top: 0;
+ 	right: 0;
+ 	border: none;
+ 	text-align: center;
+ 	width: 24px;
+ 	height: 24px;
+ 	font: 16px/24px Tahoma, Verdana, sans-serif;
+ 	color: #757575;
+ 	text-decoration: none;
+ 	background: transparent;
+ 	}
+ .leaflet-container a.leaflet-popup-close-button:hover,
+ .leaflet-container a.leaflet-popup-close-button:focus {
+ 	color: #585858;
+ 	}
+ .leaflet-popup-scrolled {
+ 	overflow: auto;
+ 	}
+ 
+ .leaflet-oldie .leaflet-popup-content-wrapper {
+ 	-ms-zoom: 1;
+ 	}
+ .leaflet-oldie .leaflet-popup-tip {
+ 	width: 24px;
+ 	margin: 0 auto;
+ 
+ 	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+ 	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+ 	}
+ 
+ .leaflet-oldie .leaflet-control-zoom,
+ .leaflet-oldie .leaflet-control-layers,
+ .leaflet-oldie .leaflet-popup-content-wrapper,
+ .leaflet-oldie .leaflet-popup-tip {
+ 	border: 1px solid #999;
+ 	}
+ 
+ 
+ /* div icon */
+ 
+ .leaflet-div-icon {
+ 	background: #fff;
+ 	border: 1px solid #666;
+ 	}
+ 
+ 
+ /* Tooltip */
+ /* Base styles for the element that has a tooltip */
+ .leaflet-tooltip {
+ 	position: absolute;
+ 	padding: 6px;
+ 	background-color: #fff;
+ 	border: 1px solid #fff;
+ 	border-radius: 3px;
+ 	color: #222;
+ 	white-space: nowrap;
+ 	-webkit-user-select: none;
+ 	-moz-user-select: none;
+ 	-ms-user-select: none;
+ 	user-select: none;
+ 	pointer-events: none;
+ 	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+ 	}
+ .leaflet-tooltip.leaflet-interactive {
+ 	cursor: pointer;
+ 	pointer-events: auto;
+ 	}
+ .leaflet-tooltip-top:before,
+ .leaflet-tooltip-bottom:before,
+ .leaflet-tooltip-left:before,
+ .leaflet-tooltip-right:before {
+ 	position: absolute;
+ 	pointer-events: none;
+ 	border: 6px solid transparent;
+ 	background: transparent;
+ 	content: "";
+ 	}
+ 
+ /* Directions */
+ 
+ .leaflet-tooltip-bottom {
+ 	margin-top: 6px;
+ }
+ .leaflet-tooltip-top {
+ 	margin-top: -6px;
+ }
+ .leaflet-tooltip-bottom:before,
+ .leaflet-tooltip-top:before {
+ 	left: 50%;
+ 	margin-left: -6px;
+ 	}
+ .leaflet-tooltip-top:before {
+ 	bottom: 0;
+ 	margin-bottom: -12px;
+ 	border-top-color: #fff;
+ 	}
+ .leaflet-tooltip-bottom:before {
+ 	top: 0;
+ 	margin-top: -12px;
+ 	margin-left: -6px;
+ 	border-bottom-color: #fff;
+ 	}
+ .leaflet-tooltip-left {
+ 	margin-left: -6px;
+ }
+ .leaflet-tooltip-right {
+ 	margin-left: 6px;
+ }
+ .leaflet-tooltip-left:before,
+ .leaflet-tooltip-right:before {
+ 	top: 50%;
+ 	margin-top: -6px;
+ 	}
+ .leaflet-tooltip-left:before {
+ 	right: 0;
+ 	margin-right: -12px;
+ 	border-left-color: #fff;
+ 	}
+ .leaflet-tooltip-right:before {
+ 	left: 0;
+ 	margin-left: -12px;
+ 	border-right-color: #fff;
+ 	}
+ 
+ /* Printing */
+ 
+ @media print {
+ 	/* Prevent printers from removing background-images of controls. */
+ 	.leaflet-control {
+ 		-webkit-print-color-adjust: exact;
+ 		print-color-adjust: exact;
+ 		}
+ 	}
+ 
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#1d1512,#f4ece6);--mute:light-dark(#6d5f58,#b3a49b);--line:light-dark(#eadfd8,#3a2e29);--soft:light-dark(#faf4f0,#211a17);--red:#c8361d;--redink:#fff;--olive:light-dark(#4f6b1f,#9cc45a);--saff:#f0a400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{background:var(--red);color:var(--redink);padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+h1{font:800 clamp(24px,3.4vw,34px)/1.02 Archivo,sans-serif;font-stretch:78%;letter-spacing:-.01em;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;opacity:.95}
+.facts b{font-weight:600}
+.facts a{color:#fff}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+.bar{width:120px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+#map{height:100%;background:var(--soft)}
+aside{border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:var(--bg)}
+.tools{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.tools input{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.when{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.when label{font-size:13px;color:var(--mute);font-weight:600}
+.when select{font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.when select.act{border-color:var(--olive);outline:1px solid var(--olive)}
+.hint{font-size:13px;color:var(--mute)}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list{overflow-y:auto;padding:4px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+.zone{font:800 15px Archivo,sans-serif;font-stretch:85%;padding:14px 16px 4px;color:var(--red)}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 16px}
+.row:hover,.row.sel{background:var(--soft)}
+.num{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 13px Inter;font-variant-numeric:tabular-nums}
+.v .num{background:var(--olive);color:var(--bg)}
+.row strong{display:block;font-weight:600}
+.row span{display:block;color:var(--mute);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{color:var(--saff);font-size:13px;white-space:nowrap;letter-spacing:1px}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--red);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin b{transform:rotate(45deg);color:#fff;font:700 12px Inter}
+.pin.v{background:#4f6b1f}
+.pin.sel{background:#1d1512;scale:1.25}
+.leaflet-marker-icon{background:none;border:0}
+#sheet{position:absolute;z-index:1000;left:12px;bottom:12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:var(--bg);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#sheet img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:16px 16px 0 0;background:var(--soft)}
+.sb{padding:14px 16px 16px;display:grid;gap:10px}
+.sb h2{font:800 26px/1.05 Archivo,sans-serif;font-stretch:80%;margin:0}
+.tapa{font-size:17px;font-weight:600;color:var(--red)}
+.meta{color:var(--mute);font-size:14px}
+.hrs{margin:0;padding:0;list-style:none;font-size:14px;font-variant-numeric:tabular-nums}
+.open{font-size:13px;font-weight:600}
+.open.y{color:var(--olive)}.open.n{color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 13px;font-weight:600;text-decoration:none;color:var(--ink);font-size:14px}
+.btn.on{background:var(--olive);border-color:var(--olive);color:var(--bg)}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:0;font-size:28px;line-height:1;padding:2px;color:var(--line)}
+.stars button.on{color:var(--saff)}
+.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px}
+.mapwrap{position:relative;min-height:0}
+.empty{padding:24px 16px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+@media(max-width:760px){
+ body{overflow:auto}
+ .app{height:auto}
+ main{grid-template-columns:1fr}
+ .mapwrap{height:52svh;position:sticky;top:0;z-index:1}
+ aside{border-left:0}
+ #list{overflow:visible}
+ #sheet{position:fixed;left:0;right:0;bottom:0;width:100%;max-height:62svh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #sheet img{aspect-ratio:2/1}
+ .prog{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <h1>Ruta de la Tapa Pozuelo</h1>
+ <div class="facts"><span><b>4,50 €</b> tapa + bebida</span><span><b>20–29 nov</b> 2026</span><a href="https://web.eagora.app/a/ayuntamiento-de-pozuelo-de-alarcon-comercio-y-emprendimiento-54325/public-consultation-summary" target="_blank" rel="noopener">Votar en eAgora</a></div>
+ <div class="prog"><span id="cnt">0/41</span><div class="bar"><i id="pbar"></i></div></div>
+</header>
+<main>
+ <div class="mapwrap"><div id="map"></div><div id="sheet" hidden></div></div>
+ <aside>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Buscar bar o tapa" aria-label="Buscar bar o tapa">
+   <div class="chips" id="chips"></div>
+   <div class="when"><label for="hd">Horario</label><select id="hd"></select><select id="ht" aria-label="Hora" hidden></select></div>
+  </div>
+  <div id="list"><p class="empty">Cargando bares…</p></div>
+ </aside>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+const DAYS=['L','M','X','J','V','S','D'],DN={L:'Lun',M:'Mar',X:'Mié',J:'Jue',V:'Vie',S:'Sáb',D:'Dom'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let bars=[],marks={},sel=-1,filt='Todas',q='',markers=[],store=null;
+const FILTERS=['Todas','Pendientes','Visitadas','Mejor puntuadas'];
+
+// ---- horarios
+function parseHours(lines){ // -> array[7] of [[from,to],...] in minutes
+  const w=[[],[],[],[],[],[],[]];
+  for(const l of lines){
+    const [d,t]=l.split(/:\s(.+)/); if(!t) continue;
+    const days=new Set();
+    for(const part of d.split(/\s*y\s*|,\s*/)){const m=part.trim().match(/^([LMXJVSD])(?:-([LMXJVSD]))?$/);if(!m)continue;let a=DAYS.indexOf(m[1]),b=m[2]?DAYS.indexOf(m[2]):a;for(let i=a;;i=(i+1)%7){days.add(i);if(i===b)break}}
+    const rs=[...t.matchAll(/(\d{1,2}):(\d\d)-(\d{1,2}):(\d\d)/g)].map(m=>{let f=m[1]*60+ +m[2],to=m[3]*60+ +m[4];if(to<=f)to+=1440;return[f,to]});
+    days.forEach(i=>w[i].push(...rs));
+  }
+  return w;
+}
+function madridNow(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {d:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday),m:+p.hour*60+ +p.minute};
+}
+const isOpen=(w,d,m)=>w[d].some(([f,t])=>m>=f&&m<t)||w[(d+6)%7].some(([f,t])=>t>1440&&m<t-1440);
+function openStatus(b){
+  const {d,m}=madridNow(),w=b.w;
+  if(isOpen(w,d,m))return{y:1,t:'Abierto ahora'};
+  const later=w[d].filter(([f])=>f>m).sort((a,b)=>a[0]-b[0])[0];
+  if(later)return{y:0,t:'Cerrado · abre hoy a las '+String(later[0]/60|0).padStart(2,'0')+':'+String(later[0]%60).padStart(2,'0')};
+  return{y:0,t:w[d].length?'Cerrado por hoy':'Hoy no abre'};
+}
+const prettyDays=s=>s.replace(/\b([LMXJVSD])\b/g,c=>DN[c]);
+
+// ---- marcas (db por persona; si no, este navegador)
+const LS='ruta-tapa-pozuelo-2026';
+function loadLocal(){try{marks=JSON.parse(localStorage.getItem(LS))||{}}catch(e){marks={}}}
+let saving=false,dirty=false;
+async function save(){
+  try{localStorage.setItem(LS,JSON.stringify(marks))}catch(e){}
+  if(!store)return;
+  if(saving){dirty=true;return}
+  saving=true;
+  try{await store.set({v:JSON.stringify(marks)})}catch(e){console.warn(e)}
+  saving=false; if(dirty){dirty=false;save()}
+}
+async function connect(){
+  try{
+    const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+    if(!db||!user)return;
+    const id=await user.id(); if(!id)return;
+    const ref=db.doc('data/users/'+id+'/ruta2026');
+    const snap=await ref.get(); store=ref;
+    const remote=snap.exists?JSON.parse(snap.data()?.v||'{}'):null;
+    if(remote){marks={...marks,...remote}}
+    if(!remote&&Object.keys(marks).length)save();
+    render();
+  }catch(e){console.warn('db',e)}
+}
+
+// ---- mapa
+const map=L.map('map',{zoomControl:true,minZoom:12,maxZoom:19,maxBounds:[[40.36,-3.9],[40.5,-3.7]]}).setView([40.433,-3.803],14);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+const pinIcon=(i)=>L.divIcon({className:'',html:`<div class="pin${marks[i]?.v?' v':''}${sel===i?' sel':''}"><b>${i+1}</b></div>`,iconSize:[30,30],iconAnchor:[15,30]});
+
+// ---- filtro de horario: '' cualquiera, 'now' abierto ahora, o índice de día (0=lun) + hora
+const hd=document.getElementById('hd'),ht=document.getElementById('ht');
+{
+  const DL=['lun','mar','mié','jue','vie','sáb','dom'];
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const today=new Date(Date.UTC(+p.year,+p.month-1,+p.day)),end=new Date(Date.UTC(2026,10,29)),start=new Date(Date.UTC(2026,10,20));
+  let opts='<option value="">A cualquier hora</option><option value="now">Abierto ahora</option>';
+  if(today<=end){
+    for(let t=new Date(Math.max(today,start)),k=0;t<=end;t=new Date(t.getTime()+864e5),k++){
+      const di=(t.getUTCDay()+6)%7,diff=Math.round((t-today)/864e5);
+      const lab=(diff===0?'Hoy, ':diff===1?'Mañana, ':'')+DL[di]+' '+t.getUTCDate();
+      opts+=`<option value="${di}">${lab}</option>`;
+    }
+  } else DL.forEach((n,di)=>opts+=`<option value="${di}">${n[0].toUpperCase()+n.slice(1)}</option>`);
+  hd.innerHTML=opts;
+  let t='';for(let m=8*60;m<=23*60+30;m+=30)t+=`<option value="${m}">${String(m/60|0).padStart(2,'0')}:${m%60?'30':'00'}</option>`;
+  ht.innerHTML=t;ht.value=String(14*60);
+}
+function timeOk(b){
+  const v=hd.value;if(!v)return true;
+  if(v==='now'){const {d,m}=madridNow();return isOpen(b.w,d,m)}
+  return isOpen(b.w,+v,+ht.value);
+}
+function onWhen(){ht.hidden=!hd.value||hd.value==='now';hd.classList.toggle('act',!!hd.value);render()}
+hd.addEventListener('change',onWhen);ht.addEventListener('change',render);
+setInterval(()=>{if(hd.value==='now')render()},60000);
+
+function visible(b,i){
+  const m=marks[i]||{};
+  if(!timeOk(b))return false;
+  if(filt==='Pendientes'&&m.v)return false;
+  if(filt==='Visitadas'&&!m.v)return false;
+  if(filt==='Mejor puntuadas'&&!m.s)return false;
+  if(q){const s=(b.name+' '+b.tapa+' '+b.addr).toLowerCase();if(!s.includes(q))return false}
+  return true;
+}
+function render(){
+  const n=Object.values(marks).filter(m=>m.v).length;
+  document.getElementById('cnt').textContent=n+'/'+bars.length+' visitadas';
+  document.getElementById('pbar').style.width=(bars.length?n/bars.length*100:0)+'%';
+  document.getElementById('chips').innerHTML=FILTERS.map(f=>`<button class="chip" aria-pressed="${f===filt}" data-f="${f}">${f}</button>`).join('');
+  let idx=bars.map((b,i)=>i).filter(i=>visible(bars[i],i));
+  let html='';
+  if(filt==='Mejor puntuadas'){idx.sort((a,b)=>(marks[b].s||0)-(marks[a].s||0));html=idx.map(row).join('')}
+  else{let z='';for(const i of idx){if(bars[i].zone!==z){z=bars[i].zone;html+=`<div class="zone">${esc(z)}</div>`}html+=row(i)}}
+  const tlab=hd.value?(hd.value==='now'?'abiertos ahora':'abiertos '+hd.options[hd.selectedIndex].text.toLowerCase()+' a las '+ht.options[ht.selectedIndex].text):'';
+  if(tlab&&html)html=`<p class="hint" style="padding:8px 16px 0;margin:0">${idx.length} bares ${tlab}</p>`+html;
+  document.getElementById('list').innerHTML=html||`<p class="empty">${filt==='Mejor puntuadas'&&!q&&!hd.value?'Aún no has puntuado ninguna tapa. Abre un bar y ponle estrellas.':tlab?'Ningún bar '+tlab.replace('abiertos','abierto')+'. Prueba otra hora.':'Ningún bar coincide.'}</p>`;
+  markers.forEach((mk,i)=>{mk.setIcon(pinIcon(i));mk.setOpacity(visible(bars[i],i)?1:.25);mk.setZIndexOffset(sel===i?1000:0)});
+  if(sel>=0)sheet();
+}
+const starTxt=s=>s?'★'.repeat(s)+'☆'.repeat(5-s):'';
+function row(i){const b=bars[i],m=marks[i]||{};return `<button class="row${m.v?' v':''}${sel===i?' sel':''}" data-i="${i}"><div class="num">${m.v?'✓':i+1}</div><div><strong>${esc(b.name)}</strong><span>${esc(b.tapa)}</span></div><div class="st">${starTxt(m.s)}</div></button>`}
+
+function sheet(){
+  const b=bars[sel],m=marks[sel]||{},o=openStatus(b),el=document.getElementById('sheet');
+  const dest=encodeURIComponent(b.name+', '+b.addr+', Pozuelo de Alarcón');
+  el.innerHTML=`<button class="x" id="close" aria-label="Cerrar">×</button><img src="${b.photo}" alt="${esc(b.tapa)}">
+  <div class="sb"><div class="meta">${sel+1} · ${esc(b.zone)}</div><h2>${esc(b.name)}</h2><div class="tapa">${esc(b.tapa)}</div>
+  <div class="meta">${esc(b.addr)}</div>
+  <div><div class="open ${o.y?'y':'n'}">${o.t}</div><ul class="hrs">${b.hours.map(h=>`<li>${esc(prettyDays(h))}</li>`).join('')}</ul></div>
+  <div class="acts"><button class="btn${m.v?' on':''}" id="vis">${m.v?'✓ Visitado':'Marcar visitado'}</button><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener">Cómo llegar</a></div>
+  <div><div class="meta">Tu nota de la tapa</div><div class="stars">${[1,2,3,4,5].map(k=>`<button data-s="${k}" class="${(m.s||0)>=k?'on':''}" aria-label="${k} estrellas">★</button>`).join('')}</div></div></div>`;
+  el.hidden=false;
+}
+function pick(i,fly){sel=i;if(fly)map.flyTo([bars[i].lat,bars[i].lon],Math.max(map.getZoom(),16),{duration:.6});render();}
+
+document.getElementById('chips').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render()}});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+document.getElementById('list').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(r){pick(+r.dataset.i,true);if(innerWidth<=760)scrollTo({top:0,behavior:'smooth'})}});
+document.getElementById('sheet').addEventListener('click',e=>{
+  if(e.target.id==='close'){sel=-1;document.getElementById('sheet').hidden=true;render();return}
+  const m=marks[sel]||(marks[sel]={});
+  if(e.target.closest('#vis')){m.v=!m.v;save();render()}
+  const s=e.target.closest('[data-s]');if(s){const k=+s.dataset.s;m.s=m.s===k?0:k;if(m.s)m.v=true;save();render()}
+});
+
+fetch('bares.json').then(r=>r.json()).then(d=>{
+  bars=d.map(b=>({...b,w:parseHours(b.hours)}));
+  markers=bars.map((b,i)=>L.marker([b.lat,b.lon],{icon:pinIcon(i),title:b.name}).on('click',()=>pick(i,false)).addTo(map));
+  map.fitBounds(L.latLngBounds(bars.map(b=>[b.lat,b.lon])),{padding:[30,30]});
+  loadLocal();render();
+}).catch(()=>{document.getElementById('list').innerHTML='<p class="empty">No se pudo cargar la lista de bares.</p>'});
+}
+</script>
+
+</body>
+</html>
